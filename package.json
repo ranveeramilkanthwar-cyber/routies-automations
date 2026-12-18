@@ -1,0 +1,19 @@
+{
+  "name": "routines-automations",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/desktop-ui",
+    "apps/cloud-relay"
+  ],
+  "scripts": {
+    "build:schema": "npm --workspace=@routines/schema run build",
+    "test:schema": "npm --workspace=@routines/schema run test",
+    "dev:ui": "npm --workspace=@routines/desktop-ui run dev",
+    "build:ui": "npm --workspace=@routines/desktop-ui run build",
+    "dev:cloud": "npm --workspace=@routines/cloud-relay run dev",
+    "test:cloud": "npm --workspace=@routines/cloud-relay run test",
+    "build:cloud": "npm --workspace=@routines/cloud-relay run build"
+  }
+}
