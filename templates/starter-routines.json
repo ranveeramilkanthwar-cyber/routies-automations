@@ -1,0 +1,224 @@
+{
+  "version": "1.0",
+  "modes": [
+    {
+      "id": "work",
+      "name": "Work Mode",
+      "icon": "briefcase",
+      "color": "#3b82f6",
+      "priority": 50,
+      "on_exit": "auto_reverse",
+      "actions": [
+        { "action": "lenovo.conservation_mode", "params": { "enabled": true }, "reversible": true, "resource_key": "lenovo.conservation_mode" },
+        { "action": "lenovo.thermal_mode", "params": { "mode": "balanced" }, "reversible": true, "resource_key": "lenovo.thermal_mode" },
+        { "action": "system.dnd", "params": { "enabled": true }, "reversible": true, "resource_key": "system.dnd" }
+      ]
+    },
+    {
+      "id": "gaming",
+      "name": "Gaming Mode",
+      "icon": "gamepad",
+      "color": "#ef4444",
+      "priority": 80,
+      "on_exit": "auto_reverse",
+      "actions": [
+        { "action": "lenovo.thermal_mode", "params": { "mode": "performance" }, "reversible": true, "resource_key": "lenovo.thermal_mode" },
+        { "action": "power.mode", "params": { "mode": "performance" }, "reversible": true, "resource_key": "power.mode" },
+        { "action": "display.refresh_rate", "params": { "hz": 144 }, "reversible": true, "resource_key": "display.refresh_rate" },
+        { "action": "lenovo.winkey_lock", "params": { "locked": true }, "reversible": true, "resource_key": "lenovo.winkey_lock" },
+        { "action": "system.dnd", "params": { "enabled": true }, "reversible": true, "resource_key": "system.dnd" }
+      ]
+    },
+    {
+      "id": "meeting",
+      "name": "In a Call",
+      "icon": "video",
+      "color": "#10b981",
+      "priority": 90,
+      "on_exit": "auto_reverse",
+      "auto_trigger": {
+        "logic": "ANY",
+        "conditions": [
+          { "sensor": "audio.mic_in_use", "op": "eq", "value": true },
+          { "sensor": "audio.camera_in_use", "op": "eq", "value": true }
+        ]
+      },
+      "actions": [
+        { "action": "audio.media_pause", "reversible": false },
+        { "action": "lenovo.thermal_mode", "params": { "mode": "quiet" }, "reversible": true, "resource_key": "lenovo.thermal_mode" },
+        { "action": "system.dnd", "params": { "enabled": true }, "reversible": true, "resource_key": "system.dnd" }
+      ]
+    },
+    {
+      "id": "sleep",
+      "name": "Sleep Wind-Down",
+      "icon": "moon",
+      "color": "#8b5cf6",
+      "priority": 60,
+      "on_exit": "auto_reverse",
+      "actions": [
+        { "action": "system.dark_mode", "params": { "enabled": true }, "reversible": true, "resource_key": "system.dark_mode" },
+        { "action": "display.brightness", "params": { "level": 25 }, "reversible": true, "resource_key": "display.brightness" },
+        { "action": "lenovo.keyboard_light", "params": { "level": 0 }, "reversible": true, "resource_key": "lenovo.keyboard_light" },
+        { "action": "system.dnd", "params": { "enabled": true }, "reversible": true, "resource_key": "system.dnd" }
+      ]
+    }
+  ],
+  "routines": [
+    {
+      "id": "battery_saver_unplugged",
+      "name": "Smart Battery Saver",
+      "description": "Drop refresh rate to 60Hz, switch to efficiency + quiet thermal mode, and dim screen when unplugged below 35%.",
+      "category": "power",
+      "enabled": true,
+      "target": "local",
+      "priority": 30,
+      "trust_tier": 1,
+      "debounce_ms": 1000,
+      "cooldown_seconds": 10,
+      "trigger_kind": "state",
+      "on_exit": "auto_reverse",
+      "trigger": {
+        "logic": "ALL",
+        "conditions": [
+          { "sensor": "power.ac_connected", "op": "eq", "value": false },
+          { "sensor": "power.battery_percent", "op": "lte", "value": 35 }
+        ]
+      },
+      "actions": [
+        { "action": "display.refresh_rate", "params": { "hz": 60 }, "reversible": true, "resource_key": "display.refresh_rate" },
+        { "action": "power.mode", "params": { "mode": "efficiency" }, "reversible": true, "resource_key": "power.mode" },
+        { "action": "lenovo.thermal_mode", "params": { "mode": "quiet" }, "reversible": true, "resource_key": "lenovo.thermal_mode" },
+        { "action": "display.brightness", "params": { "level": 40 }, "reversible": true, "resource_key": "display.brightness" },
+        { "action": "lenovo.keyboard_light", "params": { "level": 0 }, "reversible": true, "resource_key": "lenovo.keyboard_light" }
+      ]
+    },
+    {
+      "id": "desk_dock_conservation",
+      "name": "Desk Dock & 80% Battery Protection",
+      "description": "When plugged in with an external monitor attached, cap battery at 80% and unlock 144Hz.",
+      "category": "hardware",
+      "enabled": true,
+      "target": "local",
+      "priority": 25,
+      "trust_tier": 1,
+      "debounce_ms": 1500,
+      "cooldown_seconds": 10,
+      "trigger_kind": "state",
+      "on_exit": "auto_reverse",
+      "trigger": {
+        "logic": "ALL",
+        "conditions": [
+          { "sensor": "power.ac_connected", "op": "eq", "value": true },
+          { "sensor": "display.external_count", "op": "gte", "value": 1 }
+        ]
+      },
+      "actions": [
+        { "action": "lenovo.conservation_mode", "params": { "enabled": true }, "reversible": true, "resource_key": "lenovo.conservation_mode" },
+        { "action": "display.refresh_rate", "params": { "hz": 144 }, "reversible": true, "resource_key": "display.refresh_rate" }
+      ]
+    },
+    {
+      "id": "fullscreen_game_boost",
+      "name": "Auto Fullscreen Performance Boost",
+      "description": "When a fullscreen game or heavy 3D app is focused on AC power, boost Lenovo thermal + power mode and lock Win key.",
+      "category": "hardware",
+      "enabled": false,
+      "target": "local",
+      "priority": 70,
+      "trust_tier": 1,
+      "debounce_ms": 1500,
+      "cooldown_seconds": 15,
+      "trigger_kind": "state",
+      "on_exit": "auto_reverse",
+      "trigger": {
+        "logic": "ALL",
+        "conditions": [
+          { "sensor": "power.ac_connected", "op": "eq", "value": true },
+          { "sensor": "app.foreground_fullscreen", "op": "eq", "value": true },
+          { "sensor": "app.foreground_process", "op": "in", "value": ["VALORANT-Win64-Shipping", "cs2", "Cyberpunk2077", "eldenring", "RocketLeague"] }
+        ]
+      },
+      "actions": [
+        { "action": "lenovo.thermal_mode", "params": { "mode": "performance" }, "reversible": true, "resource_key": "lenovo.thermal_mode" },
+        { "action": "power.mode", "params": { "mode": "performance" }, "reversible": true, "resource_key": "power.mode" },
+        { "action": "display.refresh_rate", "params": { "hz": 144 }, "reversible": true, "resource_key": "display.refresh_rate" },
+        { "action": "lenovo.winkey_lock", "params": { "locked": true }, "reversible": true, "resource_key": "lenovo.winkey_lock" },
+        { "action": "system.dnd", "params": { "enabled": true }, "reversible": true, "resource_key": "system.dnd" }
+      ]
+    },
+    {
+      "id": "night_wind_down",
+      "name": "Late Night Wind-Down",
+      "description": "From 23:00 to 07:00, enable Dark Mode, dim display, and silence notifications.",
+      "category": "focus",
+      "enabled": true,
+      "target": "local",
+      "priority": 20,
+      "trust_tier": 1,
+      "debounce_ms": 1000,
+      "cooldown_seconds": 60,
+      "trigger_kind": "state",
+      "on_exit": "auto_reverse",
+      "trigger": {
+        "logic": "ALL",
+        "conditions": [
+          { "sensor": "time.hhmm", "op": "between", "value": ["23:00", "07:00"] }
+        ]
+      },
+      "actions": [
+        { "action": "system.dark_mode", "params": { "enabled": true }, "reversible": true, "resource_key": "system.dark_mode" },
+        { "action": "display.brightness", "params": { "level": 28 }, "reversible": true, "resource_key": "display.brightness" },
+        { "action": "system.dnd", "params": { "enabled": true }, "reversible": true, "resource_key": "system.dnd" }
+      ]
+    },
+    {
+      "id": "smart_downloads_tidy",
+      "name": "Auto-Organize Downloads",
+      "description": "Automatically sort newly downloaded PDFs, installers, archives, and media into tidy subfolders.",
+      "category": "files",
+      "enabled": true,
+      "target": "local",
+      "priority": 15,
+      "trust_tier": 2,
+      "debounce_ms": 1500,
+      "cooldown_seconds": 5,
+      "trigger_kind": "event",
+      "on_exit": "keep",
+      "trigger": {
+        "logic": "ALL",
+        "conditions": [
+          { "sensor": "files.downloads_new_ext", "op": "changed" }
+        ]
+      },
+      "actions": [
+        { "action": "files.organize_downloads", "params": { "dry_run": false }, "reversible": false }
+      ]
+    },
+    {
+      "id": "phone_away_autolock",
+      "name": "Phone Away Auto-Lock",
+      "description": "When your Samsung phone triggers Away Mode via the Cloud Relay, lock the laptop and notify.",
+      "category": "cloud",
+      "enabled": true,
+      "target": "hybrid",
+      "priority": 95,
+      "trust_tier": 3,
+      "debounce_ms": 0,
+      "cooldown_seconds": 30,
+      "trigger_kind": "event",
+      "on_exit": "keep",
+      "wake_ttl_seconds": 300,
+      "trigger": {
+        "logic": "ALL",
+        "conditions": [
+          { "sensor": "cloud.phone_mode", "op": "eq", "value": "away" }
+        ]
+      },
+      "actions": [
+        { "action": "power.lock", "reversible": false, "trust_tier": 3 },
+        { "action": "cloud.webhook", "params": { "channel": "default", "message": "Laptop locked on Phone Away event" }, "reversible": false }
+      ]
+    }
+  ]
+}
