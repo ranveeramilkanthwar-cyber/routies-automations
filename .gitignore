@@ -1,0 +1,26 @@
+# Dependencies & build artifacts
+node_modules/
+**/node_modules/
+**/dist/
+**/bin/
+**/obj/
+apps/windows-engine/publish/
+*.tsbuildinfo
+
+# Local secrets, runtime state, and databases
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.key
+*.pem
+cloud.json
+routines.json
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vs/
+*.user
