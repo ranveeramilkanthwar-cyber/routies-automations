@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://routines.local/schema/routine.schema.json",
+  "title": "Routines Automation Schema",
+  "type": "object",
+  "required": ["version", "modes", "routines"],
+  "properties": {
+    "version": { "type": "string", "const": "1.0" },
+    "modes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ModeDefinition" }
+    },
+    "routines": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/RoutineDefinition" }
+    }
+  },
+  "$defs": {
+    "TrustTier": {
+      "type": "integer",
+      "enum": [1, 2, 3]
+    },
+    "ConditionOperator": {
+      "type": "string",
+      "enum": ["eq", "neq", "gt", "gte", "lt", "lte", "contains", "matches", "in", "between", "changed"]
+    },
+    "Condition": {
+      "type": "object",
+      "required": ["sensor", "op"],
+      "properties": {
+        "sensor": { "type": "string", "minLength": 1 },
+        "op": { "$ref": "#/$defs/ConditionOperator" },
+        "value": {},
+        "negate": { "type": "boolean", "default": false }
+      }
+    },
+    "TriggerGroup": {
+      "type": "object",
+      "required": ["logic", "conditions"],
+      "properties": {
+        "logic": { "type": "string", "enum": ["ALL", "ANY"] },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              { "$ref": "#/$defs/Condition" },
+              { "$ref": "#/$defs/TriggerGroup" }
+            ]
+          }
+        }
+      }
+    },
+    "ActionStep": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "id": { "type": "string" },
+        "action": { "type": "string", "minLength": 1 },
+        "params": { "type": "object", "additionalProperties": true },
+        "reversible": { "type": "boolean", "default": false },
+        "resource_key": { "type": "string" },
+        "trust_tier": { "$ref": "#/$defs/TrustTier" },
+        "delay_ms": { "type": "integer", "minimum": 0 },
+        "save_as": { "type": "string" },
+        "condition": { "$ref": "#/$defs/Condition" }
+      }
+    },
+    "ModeDefinition": {
+      "type": "object",
+      "required": ["id", "name", "actions"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "icon": { "type": "string" },
+        "color": { "type": "string" },
+        "priority": { "type": "integer", "default": 50 },
+        "auto_trigger": { "$ref": "#/$defs/TriggerGroup" },
+        "actions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ActionStep" }
+        },
+        "on_exit": { "type": "string", "enum": ["auto_reverse", "keep"], "default": "auto_reverse" }
+      }
+    },
+    "RoutineDefinition": {
+      "type": "object",
+      "required": ["id", "name", "enabled", "trigger", "actions"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["system", "hardware", "focus", "files", "cloud", "ai", "custom"] },
+        "enabled": { "type": "boolean" },
+        "target": { "type": "string", "enum": ["local", "cloud", "hybrid"], "default": "local" },
+        "mode_id": { "type": ["string", "null"] },
+        "priority": { "type": "integer", "default": 20 },
+        "trust_tier": { "$ref": "#/$defs/TrustTier", "default": 1 },
+        "debounce_ms": { "type": "integer", "minimum": 0, "default": 500 },
+        "cooldown_seconds": { "type": "integer", "minimum": 0, "default": 5 },
+        "trigger_kind": { "type": "string", "enum": ["state", "event", "schedule"], "default": "state" },
+        "trigger": { "$ref": "#/$defs/TriggerGroup" },
+        "actions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ActionStep" }
+        },
+        "on_exit": { "type": "string", "enum": ["auto_reverse", "keep"], "default": "auto_reverse" },
+        "cloud_cron": { "type": ["string", "null"] },
+        "wake_ttl_seconds": { "type": "integer", "minimum": 0, "default": 3600 }
+      }
+    }
+  }
+}
